@@ -1,133 +1,127 @@
-const syllables = [
-  "PA", "TRA", "BLE", "QUE", "TOR", "SOL", "RIO", "MAR", "LUZ", "PAN", "CHA", "BRI"
+const syllables = ["RA", "TA", "PA", "CA", "RE", "TRA", "BLE", "MAR", "SOL", "LUZ"];
+
+// Diccionario explícito de palabras válidas (puedes ampliarlo fácilmente)
+const validWordsDictionary = [
+  "rata", "raton", "correr", "carro", "parar", "paramo", "trampa", "trabajo", "cable",
+  "estable", "marino", "amar", "solido", "girasol", "luz", "peluza", "catarata", "carreta",
+  "patata", "camara", "barato", "trazo", "cabra", "calamar", "palabra", "tractor", "brillo"
 ];
 
-const roundEl = document.getElementById("round");
-const scoreEl = document.getElementById("score");
-const livesEl = document.getElementById("lives");
-const timerEl = document.getElementById("timer");
-const syllableEl = document.getElementById("syllable");
-const bombEl = document.getElementById("bomb");
-const feedbackEl = document.getElementById("feedback");
-const formEl = document.getElementById("word-form");
-const inputEl = document.getElementById("word-input");
-const restartEl = document.getElementById("restart-btn");
+const validWordsSet = new Set(validWordsDictionary.map((word) => word.toLowerCase()));
+const usedWords = new Set();
 
-let round = 1;
-let score = 0;
-let lives = 3;
+const joinBtn = document.getElementById("join-btn");
+const answerForm = document.getElementById("answer-form");
+const answerInput = document.getElementById("answer-input");
+const syllableEl = document.getElementById("syllable");
+const timerEl = document.getElementById("timer");
+const waitingText = document.getElementById("waiting-text");
+const winnerView = document.getElementById("winner-view");
+const playView = document.getElementById("play-view");
+const bombEl = document.getElementById("bomb");
+const chatMessages = document.getElementById("chat-messages");
+
+let currentSyllable = "RA";
 let timer = 12;
-let currentSyllable = "PA";
-let usedWords = new Set();
-let intervalId;
+let timerId;
+let playing = false;
 
 function randomSyllable() {
   return syllables[Math.floor(Math.random() * syllables.length)];
 }
 
-function setFeedback(message, type = "") {
-  feedbackEl.textContent = message;
-  feedbackEl.classList.remove("ok", "bad");
-  if (type) feedbackEl.classList.add(type);
+function appendChat(message, tone = "normal") {
+  const p = document.createElement("p");
+  p.textContent = message;
+  p.style.color = tone === "ok" ? "#7bf592" : tone === "bad" ? "#ff6d6d" : "#e6e06d";
+  chatMessages.appendChild(p);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
-function syncHUD() {
-  roundEl.textContent = String(round);
-  scoreEl.textContent = String(score);
-  livesEl.textContent = String(lives);
-  timerEl.textContent = String(timer);
+function updateHUD() {
   syllableEl.textContent = currentSyllable;
-
+  timerEl.textContent = `${timer}s`;
   bombEl.classList.toggle("danger", timer <= 4);
 }
 
-function nextRound(success) {
-  if (success) {
-    score += 10;
-    round += 1;
-    setFeedback("¡Bien! Siguiente sílaba.", "ok");
-  }
-
-  timer = Math.max(6, 12 - Math.floor(round / 3));
+function setPlayState() {
+  playing = true;
+  winnerView.classList.add("hidden");
+  playView.classList.remove("hidden");
+  joinBtn.classList.add("hidden");
+  answerForm.classList.remove("hidden");
+  waitingText.textContent = "🎮 Partida en curso";
+  usedWords.clear();
   currentSyllable = randomSyllable();
-  syncHUD();
-}
-
-function loseLife() {
-  lives -= 1;
-  if (lives <= 0) {
-    stopGame();
-    setFeedback("💥 Fin de la partida. Presiona Reiniciar para volver a jugar.", "bad");
-    return;
-  }
-
-  setFeedback("Se acabó el tiempo. Pierdes una vida.", "bad");
-  nextRound(false);
-}
-
-function stopGame() {
-  clearInterval(intervalId);
-  formEl.querySelector("button").disabled = true;
-  inputEl.disabled = true;
-}
-
-function startTimer() {
-  clearInterval(intervalId);
-  intervalId = setInterval(() => {
+  timer = 12;
+  updateHUD();
+  clearInterval(timerId);
+  timerId = setInterval(() => {
     timer -= 1;
-    bombEl.classList.toggle("shake");
-    syncHUD();
+    updateHUD();
 
     if (timer <= 0) {
-      loseLife();
+      appendChat("⏰ Tiempo agotado. Ronda perdida.", "bad");
+      currentSyllable = randomSyllable();
+      timer = 12;
+      updateHUD();
     }
   }, 1000);
 }
 
-function resetGame() {
-  round = 1;
-  score = 0;
-  lives = 3;
-  timer = 12;
-  usedWords = new Set();
-  currentSyllable = randomSyllable();
-  formEl.querySelector("button").disabled = false;
-  inputEl.disabled = false;
-  inputEl.value = "";
-  inputEl.focus();
-  setFeedback("¡Nueva partida iniciada!");
-  syncHUD();
-  startTimer();
+function endRoundWithWinner() {
+  playing = false;
+  clearInterval(timerId);
+  playView.classList.add("hidden");
+  winnerView.classList.remove("hidden");
+  joinBtn.classList.remove("hidden");
+  answerForm.classList.add("hidden");
+  waitingText.textContent = "⏳ Esperando a 1 jugadores más...";
 }
 
-formEl.addEventListener("submit", (event) => {
+joinBtn.addEventListener("click", () => {
+  appendChat("🟢 Te uniste a la partida.", "ok");
+  setPlayState();
+  answerInput.focus();
+});
+
+answerForm.addEventListener("submit", (event) => {
   event.preventDefault();
+  if (!playing) return;
 
-  if (lives <= 0) return;
-
-  const word = inputEl.value.trim().toLowerCase();
-  const syllable = currentSyllable.toLowerCase();
-
+  const word = answerInput.value.trim().toLowerCase();
   if (word.length < 3) {
-    setFeedback("La palabra es demasiado corta.", "bad");
+    appendChat("❌ La palabra es demasiado corta.", "bad");
     return;
   }
 
-  if (!word.includes(syllable)) {
-    setFeedback(`La palabra debe contener \"${currentSyllable}\".`, "bad");
+  if (!word.includes(currentSyllable.toLowerCase())) {
+    appendChat(`❌ Debe contener la sílaba ${currentSyllable}.`, "bad");
+    return;
+  }
+
+  if (!validWordsSet.has(word)) {
+    appendChat("❌ Esa palabra no está en el diccionario válido.", "bad");
     return;
   }
 
   if (usedWords.has(word)) {
-    setFeedback("Esa palabra ya fue usada.", "bad");
+    appendChat("❌ Esa palabra ya se usó en esta partida.", "bad");
     return;
   }
 
   usedWords.add(word);
-  inputEl.value = "";
-  nextRound(true);
+  appendChat(`✅ Válida: ${word}`, "ok");
+  currentSyllable = randomSyllable();
+  timer = 12;
+  updateHUD();
+  answerInput.value = "";
+
+  // demo: tras varias palabras, se vuelve a pantalla de ganador como en la captura
+  if (usedWords.size >= 5) {
+    appendChat("🏆 GigaBot ganó la última ronda.");
+    endRoundWithWinner();
+  }
 });
 
-restartEl.addEventListener("click", resetGame);
-
-resetGame();
+updateHUD();
