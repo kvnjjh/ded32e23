@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Palabra Bomba</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar card">
+        <h1>💣 Palabra Bomba</h1>
+        <p>Escribe una palabra que contenga la sílaba mostrada antes de que explote.</p>
+      </header>
+
+      <section class="game card">
+        <div class="hud">
+          <div>
+            <span class="label">Ronda</span>
+            <strong id="round">1</strong>
+          </div>
+          <div>
+            <span class="label">Puntaje</span>
+            <strong id="score">0</strong>
+          </div>
+          <div>
+            <span class="label">Vidas</span>
+            <strong id="lives">3</strong>
+          </div>
+          <div>
+            <span class="label">Tiempo</span>
+            <strong id="timer">12</strong>s
+          </div>
+        </div>
+
+        <div class="bomb-wrap">
+          <div class="bomb" id="bomb">💣</div>
+        </div>
+
+        <div class="target">
+          <p class="label">Sílaba obligatoria</p>
+          <h2 id="syllable">PA</h2>
+        </div>
+
+        <form id="word-form" class="word-form" autocomplete="off">
+          <input
+            id="word-input"
+            type="text"
+            placeholder="Ejemplo: pared"
+            aria-label="Ingresa una palabra"
+            required
+          />
+          <button type="submit">Enviar</button>
+        </form>
+
+        <p id="feedback" class="feedback">¡Empieza la partida!</p>
+
+        <div class="controls">
+          <button id="restart-btn" class="secondary">Reiniciar</button>
+        </div>
+      </section>
+
+      <section class="tips card">
+        <h3>Cómo jugar</h3>
+        <ul>
+          <li>La palabra debe contener la sílaba mostrada.</li>
+          <li>No puedes repetir palabras en la misma partida.</li>
+          <li>Si se agota el tiempo, pierdes una vida.</li>
+          <li>Al quedarte sin vidas, termina el juego.</li>
+        </ul>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
