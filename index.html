@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Palabra Bomba - Sala</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="topbar">
+      <div class="brand">JKLM.FUN/AGGF</div>
+      <div class="player-pill">3&nbsp;&nbsp;enzo ✕</div>
+    </div>
+
+    <main class="layout">
+      <section class="arena">
+        <header class="arena-header">
+          <p class="waiting" id="waiting-text">⏳ Esperando a 1 jugadores más...</p>
+          <div class="rules-row">
+            <span>Español (min. 1 palabras/sil.)</span>
+            <button class="ghost">Mostrar reglas</button>
+          </div>
+        </header>
+
+        <div class="stage" id="stage">
+          <div class="winner-view" id="winner-view">
+            <div class="avatar large">🖼️</div>
+            <h2>GigaBot</h2>
+            <p>¡ganó la última ronda!</p>
+          </div>
+
+          <div class="play-view hidden" id="play-view">
+            <div class="bomb" id="bomb">💣</div>
+            <p class="syllable-label">Sílaba</p>
+            <h2 class="syllable" id="syllable">RA</h2>
+            <p class="timer" id="timer">12s</p>
+          </div>
+        </div>
+
+        <footer class="bottom-bar">
+          <button class="join-btn" id="join-btn">Unirse al juego</button>
+          <form class="answer-form hidden" id="answer-form" autocomplete="off">
+            <input
+              id="answer-input"
+              type="text"
+              placeholder="Escribe una palabra que contenga la sílaba..."
+              required
+            />
+            <button type="submit">Enviar</button>
+          </form>
+        </footer>
+      </section>
+
+      <aside class="chat-panel">
+        <div class="chat-tabs">
+          <button>💬</button>
+          <button>🧍‍♂️🧍‍♀️</button>
+          <button>🏠</button>
+          <button>⚙️</button>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+          <p><strong>19:05:19</strong> 🤖 <strong>GigaBot:</strong> Welcome Guest135</p>
+          <p><strong>Tip:</strong> Escribe palabras válidas que contengan la sílaba.</p>
+        </div>
+        <form class="chat-input">
+          <input type="text" placeholder="Escribe aquí para chatear." disabled />
+        </form>
+      </aside>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
